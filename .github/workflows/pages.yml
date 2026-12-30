@@ -1,0 +1,38 @@
+
+name: Deploy TEAM 139
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/configure-pages@v5
+
+      - name: Extract TEAM 139
+        run: |
+          mkdir -p unpacked dist
+          unzip -q TEAM139_V36.zip -d unpacked
+          cp -a unpacked/TEAM139_V36/. dist/
+          test -f dist/index.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Publish website
+        id: deployment
+        uses: actions/deploy-pages@v4
